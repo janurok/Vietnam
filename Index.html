@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Vietnam Handbook V48.3 (Final Full Code)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Load Marked.js for text formatting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --primary: #0078D4;
+            --primary-light: #E0EEF9;
+            --dark-blue: #005A9E;
+            --bg-light: #F8F9FA;
+            --white: #FFFFFF;
+            --text-main: #2C3E50;
+            --text-sub: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --error: #C0392B;
+            --shadow: 0 4px 20px rgba(0,0,0,0.05);
+            --card-radius: 12px;
+            --chat-ai: #FFFFFF;
+            --chat-border: #E1E1E1;
+            --ai-accent: #8E44AD;
+
+            /* Module Colors */
+            --c-culture: #D35400;
+            --c-business: #27AE60;
+            --c-tools: #2980B9;
+            --c-lang: #C0392B;
+            --c-virtual: #8E44AD;
+            --c-health: #16A085;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: #E5E7E9;
+            font-family: 'Sarabun', sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        /* --- APP CONTAINER --- */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 90px; /* Space for bottom nav */
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark-blue) 100%);
+            color: white;
+            padding: 20px 20px 25px 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0, 80, 158, 0.3);
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .header-badge { 
+            background: rgba(255,255,255,0.2); 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-size: 10px; 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+        }
+        .app-title { font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+        .app-subtitle { font-size: 13px; opacity: 0.9; font-weight: 400; }
+
+        /* Language Toggle & Help */
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .icon-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .lang-switch {
+            padding: 0 10px; width: auto; border-radius: 20px; gap: 5px;
+        }
+        .icon-btn:active { background: rgba(255,255,255,0.3); }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            margin-top: 18px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            height: 6px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            background: #2ECC71; /* Bright Green */
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.6);
+        }
+        .progress-text {
+            font-size: 10px; color: rgba(255,255,255,0.9); text-align: right; margin-top: 6px; font-weight: 600;
+        }
+
+        /* --- PAGE SYSTEM --- */
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- DASHBOARD QUICK ACCESS --- */
+        .quick-access-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+            margin-bottom: 25px;
+        }
+        .qa-btn {
+            background: white; border-radius: 12px; padding: 12px 5px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: var(--shadow); cursor: pointer; border: 1px solid transparent; 
+            transition: all 0.2s;
+        }
+        .qa-btn:hover { transform: translateY(-3px); border-color: var(--primary-light); box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
+        .qa-btn:active { transform: scale(0.95); }
+        .qa-icon { font-size: 20px; margin-bottom: 8px; color: var(--primary); }
+        .qa-text { font-size: 10px; font-weight: 600; color: var(--text-main); text-align: center; }
+
+        /* --- JOURNEY TIMELINE --- */
+        .journey-map {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin: 5px 0 30px 0; padding: 0 10px; position: relative;
+        }
+        .journey-line {
+            position: absolute; top: 15px; left: 25px; right: 25px; height: 2px;
+            background: #E0E0E0; z-index: 0;
+        }
+        .journey-step {
+            position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; opacity: 0.5; transition: all 0.3s; width: 50px;
+        }
+        .journey-step.active { opacity: 1; transform: scale(1.05); }
+        .step-circle {
+            width: 32px; height: 32px; border-radius: 50%; background: white;
+            border: 2px solid #BDC3C7; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: #BDC3C7; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .journey-step.active .step-circle {
+            border-color: var(--primary); background: var(--primary); color: white;
+            box-shadow: 0 4px 10px rgba(0, 120, 212, 0.4);
+        }
+        .step-label { font-size: 9px; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+
+        /* --- SEARCH BAR --- */
+        .search-container {
+            position: sticky; top: 0; z-index: 90; 
+            background: rgba(248, 249, 250, 0.95); 
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 10px 0; margin-bottom: 15px; margin-top: -10px;
+        }
+        .search-input {
+            width: 100%; padding: 12px 40px 12px 20px; border-radius: 25px;
+            border: 1px solid #E0E0E0; font-size: 14px; outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03); background: white;
+            font-family: 'Sarabun', sans-serif;
+            transition: all 0.2s;
+        }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 4px 12px rgba(0, 120, 212, 0.15); }
+        .search-icon { position: absolute; right: 15px; top: 23px; color: #95A5A6; font-size: 16px; pointer-events: none; }
+
+        /* --- CARDS & CONTENT --- */
+        .card {
+            background: white; border-radius: var(--card-radius); padding: 0; 
+            margin-bottom: 15px; box-shadow: var(--shadow); position: relative; 
+            overflow: hidden; border: 1px solid #F0F0F0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card.hidden { display: none; }
+        
+        .card-border { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; z-index: 2; }
+        
+        .card-header-row { 
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+            padding: 18px 20px; background: white;
+        }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+        .card-title i { width: 20px; text-align: center; }
+        .card-expand-icon { color: #BDC3C7; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 12px; }
+        .card.expanded .card-expand-icon { transform: rotate(180deg); color: var(--primary); }
+        
+        .card-content { 
+            max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; 
+            opacity: 0; padding: 0 20px;
+        }
+        .card.expanded .card-content { 
+            max-height: 4000px; opacity: 1; padding-bottom: 20px;
+            border-top: 1px solid #F5F5F5; padding-top: 15px;
+        }
+
+        /* Phase Labels */
+        .phase-label {
+            font-size: 11px; font-weight: 800; color: #95A5A6; margin: 25px 0 10px 5px; 
+            text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px;
+        }
+        .phase-label::after { content: ''; flex: 1; height: 1px; background: #E0E0E0; }
+
+        /* Module Colors */
+        .culture .card-border { background: var(--c-culture); } .culture .card-title i { color: var(--c-culture); }
+        .business .card-border { background: var(--c-business); } .business .card-title i { color: var(--c-business); }
+        .tools .card-border { background: var(--c-tools); } .tools .card-title i { color: var(--c-tools); }
+        .lang .card-border { background: var(--c-lang); } .lang .card-title i { color: var(--c-lang); }
+        .virtual .card-border { background: var(--c-virtual); } .virtual .card-title i { color: var(--c-virtual); }
+        .health .card-border { background: var(--c-health); } .health .card-title i { color: var(--c-health); }
+
+        /* --- AI BOX (NEW) --- */
+        .ai-box { 
+            background: linear-gradient(to bottom, #F8F9F9, #FFFFFF); border: 1px solid #E5E8E8; 
+            border-radius: 12px; padding: 15px; margin-top: 15px; margin-bottom: 15px; 
+        }
+        .ai-header { font-size: 12px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .ai-input-group { position: relative; }
+        .ai-input { 
+            width: 100%; padding: 10px 40px 10px 15px; border-radius: 20px; border: 1px solid #D6DBDF; 
+            font-family: 'Sarabun', sans-serif; font-size: 13px; transition: 0.2s; outline: none;
+        }
+        .ai-input:focus { border-color: var(--ai-accent); box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.1); }
+        .ai-send-btn { 
+            position: absolute; right: 5px; top: 50%; transform: translateY(-50%); 
+            background: var(--ai-accent); color: white; border: none; width: 28px; height: 28px; 
+            border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px;
+        }
+        .ai-response { margin-top: 12px; padding: 12px; background: #F4ECF7; border-radius: 8px; font-size: 12px; color: #4A148C; line-height: 1.5; display: none; border-left: 3px solid var(--ai-accent); }
+
+        /* --- CONTENT COMPONENTS --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .concept-box { background: #F8F9FA; padding: 12px; border-radius: 8px; border-left: 3px solid #D6DBDF; }
+        .concept-head { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
+        .concept-body { font-size: 11px; color: var(--text-sub); line-height: 1.5; }
+
+        .checklist-container { margin: 10px 0 15px; background: #fff; border: 1px solid #EEE; border-radius: 8px; padding: 5px; }
+        .cl-item { display: flex; align-items: center; margin: 5px 0; padding: 8px 10px; border-radius: 6px; transition: 0.2s; cursor: pointer; }
+        .cl-item:hover { background-color: #F2F4F6; }
+        .cl-checkbox { 
+            margin-right: 12px; width: 18px; height: 18px; border: 2px solid #BDC3C7; border-radius: 4px; 
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .cl-item.checked .cl-checkbox { background: var(--success); border-color: var(--success); }
+        .cl-item.checked .cl-checkbox::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: white; font-size: 10px; }
+        .cl-label { font-size: 13px; color: var(--text-main); flex: 1; }
+        .cl-item.checked .cl-label { text-decoration: line-through; color: #95A5A6; }
+
+        .compare-table { width: 100%; margin: 15px 0; border-collapse: separate; border-spacing: 0; border: 1px solid #EEE; border-radius: 8px; overflow: hidden; }
+        .compare-table th { padding: 12px; font-size: 12px; background: #FAFAFA; border-bottom: 2px solid var(--c-culture); color: var(--c-culture); width: 50%; text-align: center; font-weight: 700; }
+        .compare-table td { padding: 12px; font-size: 12px; vertical-align: top; border-bottom: 1px solid #F5F5F5; line-height: 1.5; color: var(--text-sub); }
+        .compare-table tr:last-child td { border-bottom: none; }
+
+        .cq-box, .scenario-box { background: #FDFEFE; border: 1px solid #E0E0E0; border-radius: 10px; padding: 15px; margin-top: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .cq-option, .scenario-btn { 
+            background: white; padding: 12px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #D6DBDF; 
+            cursor: pointer; font-size: 13px; transition: 0.2s; color: var(--text-main);
+        }
+        .cq-option:hover, .scenario-btn:hover { background: #F4F6F7; border-color: var(--primary); }
+        .feedback-msg { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; display: none; }
+        .feedback-correct { background: #D4EFDF; color: #145A32; border: 1px solid #A9DFBF; }
+        .feedback-wrong { background: #FADBD8; color: #7B241C; border: 1px solid #F1948A; }
+        
+        /* Fix for Next Button */
+        .cq-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; display: none; }
+        .cq-nav-btn { 
+            background: var(--ai-accent); color: white; border: none; 
+            padding: 8px 16px; border-radius: 6px; font-size: 12px; 
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            font-family: 'Sarabun', sans-serif; font-weight: 600;
+        }
+        .cq-nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .wellness-box { background: #E8F8F5; border: 1px solid #A2D9CE; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+        .wellness-title { font-size: 13px; font-weight: 700; color: var(--c-health); margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .mood-selector { display: flex; justify-content: space-around; margin: 10px 0; }
+        /* MOOD BUTTONS - NO EMOJI, USE ICONS */
+        .mood-btn { font-size: 24px; background: none; border: none; cursor: pointer; opacity: 0.4; transition: 0.2s; color: var(--c-health); }
+        .mood-btn.selected { opacity: 1; transform: scale(1.2); }
+        .water-tracker { display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .water-count { font-size: 20px; font-weight: 800; color: var(--c-health); }
+        .water-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--c-health); color: var(--c-health); background: white; cursor: pointer; }
+
+        .money-box { background: #EBF5FB; border: 1px solid #AED6F1; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; color: #2874A6; }
+        .money-icon { font-size: 24px; }
+        .money-big { font-size: 16px; font-weight: 800; display: block; margin-bottom: 4px; }
+
+        .ai-summary-btn {
+            width: 100%; background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%); color: #4A148C;
+            border: 1px solid #CE93D8; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 15px; margin-bottom: 10px; transition: all 0.2s;
+        }
+        .ai-summary-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(142, 68, 173, 0.2); }
+        .ai-summary-content { display: none; background: #FBF7FC; border: 1px solid #E1BEE7; border-radius: 8px; padding: 15px; font-size: 13px; line-height: 1.6; color: #4A148C; }
+        
+        .resource-list li { margin-bottom: 8px; border-bottom: 1px dashed #EEE; padding-bottom: 8px; }
+        .resource-link { font-size: 13px; color: var(--text-sub); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .resource-link:hover { color: var(--primary); }
+
+        /* App Store Buttons */
+        .app-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .app-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: white; padding: 12px; border-radius: 8px; border: 1px solid #E0E0E0; 
+        }
+        .app-info { display: flex; align-items: center; gap: 12px; }
+        .app-icon { 
+            width: 36px; height: 36px; border-radius: 8px; background: var(--primary-light); 
+            display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 18px;
+        }
+        .app-name { font-size: 14px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+        .app-cat { font-size: 11px; color: var(--text-sub); }
+        .store-links { display: flex; gap: 6px; }
+        .store-btn { 
+            width: 32px; height: 32px; border-radius: 8px; background: #F8F9FA; border: 1px solid #D6DBDF; 
+            display: flex; align-items: center; justify-content: center; color: #5D6D7E; 
+            text-decoration: none; transition: all 0.2s;
+        }
+        .store-btn:hover { background: #EBEDEF; border-color: #BDC3C7; color: var(--text-main); }
+        .store-btn.ios i { font-size: 16px; }
+        .store-btn.android i { font-size: 14px; }
+
+        /* Flashcards */
+        .flashcard-container { height: 180px; margin: 15px 0; perspective: 1000px; }
+        .flashcard { 
+            width: 100%; height: 100%; background: white; border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 2px solid var(--c-lang); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            text-align: center; cursor: pointer; transition: transform 0.1s;
+        }
+        .flashcard:active { transform: scale(0.98); }
+        .fc-main { font-size: 32px; font-weight: 800; color: var(--c-lang); margin-bottom: 5px; }
+        .fc-trans { font-size: 20px; color: var(--text-main); font-weight: 600; }
+        .fc-sound { font-size: 14px; color: #95A5A6; font-style: italic; }
+        .fc-controls { display: flex; justify-content: center; gap: 25px; margin-top: 15px; }
+        .fc-btn { background: none; border: none; font-size: 20px; color: #BDC3C7; cursor: pointer; padding: 5px; }
+        .fc-btn.play { color: var(--c-lang); font-size: 24px; background: #FADBD8; width: 40px; height: 40px; border-radius: 50%; }
+
+        /* Read Button */
+        .read-btn {
+            width: 100%; padding: 8px; border: 1px solid var(--primary); border-radius: 8px; 
+            background: white; color: var(--primary); font-size: 12px; font-weight: 700; 
+            cursor: pointer; margin-top: 20px; transition: all 0.2s;
+        }
+        .read-btn.read { background: var(--primary); color: white; }
+        .read-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+        .read-btn.read:hover { background: var(--dark-blue); border-color: var(--dark-blue); color: white; }
+
+        /* Bottom Nav */
+        .bottom-nav { 
+            position: fixed; bottom: 0; width: 100%; max-width: 450px; background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0 25px 0; 
+            border-top: 1px solid rgba(0,0,0,0.05); z-index: 100; 
+        }
+        .nav-btn { background: none; border: none; color: #95A5A6; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.2s; }
+        .nav-btn i { font-size: 22px; margin-bottom: 2px; }
+        .nav-btn.active { color: var(--primary); transform: translateY(-2px); }
+
+        /* Offline Badge */
+        .offline-badge { display: none; background: #7F8C8D; color: white; padding: 2px 6px; border-radius: 4px; font-size: 9px; margin-left: 5px; vertical-align: middle; }
+        body.offline .offline-badge { display: inline-block; }
+        
+        /* Toast */
+        .toast { 
+            visibility: hidden; min-width: 200px; background-color: rgba(44, 62, 80, 0.9); color: #fff; 
+            text-align: center; border-radius: 25px; padding: 12px 24px; position: fixed; z-index: 1001; 
+            left: 50%; bottom: 90px; transform: translateX(-50%); font-size: 13px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0; transition: opacity 0.3s, bottom 0.3s; backdrop-filter: blur(4px);
+        }
+        .toast.show { visibility: visible; opacity: 1; bottom: 100px; }
+
+        /* Voice Button Small */
+        .voice-btn-small {
+            background: #E8F8F5; color: #16A085; border: 1px solid #16A085;
+            padding: 5px 10px; border-radius: 15px; font-size: 11px; cursor: pointer;
+            margin-top: 8px; display: inline-flex; align-items: center; gap: 5px;
+            font-family: 'Sarabun', sans-serif;
+        }
+        .voice-btn-small:hover { background: #16A085; color: white; }
+        .voice-btn-small.loading { opacity: 0.6; pointer-events: none; }
+
+        /* Onboarding Modal */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 2000;
+            justify-content: center; align-items: center; animation: fadeIn 0.3s ease;
+        }
+        .onboarding-card {
+            background: white; width: 85%; max-width: 350px; border-radius: 20px;
+            padding: 25px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .ob-icon { font-size: 40px; color: var(--primary); margin-bottom: 15px; }
+        .ob-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
+        .ob-text { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 20px; }
+        .ob-btn {
+            background: var(--primary); color: white; border: none; padding: 10px 30px;
+            border-radius: 25px; font-size: 14px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.3); transition: transform 0.2s;
+        }
+        .ob-btn:active { transform: scale(0.95); }
+        .ob-steps { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+        .ob-step { width: 8px; height: 8px; border-radius: 50%; background: #E0E0E0; }
+        .ob-step.active { background: var(--primary); }
+        .close-ob { position: absolute; top: 15px; right: 15px; color: #ccc; cursor: pointer; }
+
+        /* Converter Styles */
+        .converter-container {
+            display: flex; flex-direction: column; gap: 12px; margin-top: 10px;
+        }
+        .conv-input-group {
+            display: flex; align-items: center; gap: 10px;
+            background: white; padding: 8px 12px; border-radius: 8px; border: 1px solid #D6DBDF;
+        }
+        .conv-input {
+            border: none; outline: none; font-size: 16px; font-weight: 700; color: var(--text-main); width: 100%;
+        }
+        .conv-label {
+            font-size: 13px; font-weight: 600; color: var(--text-sub); white-space: nowrap;
+        }
+        .conv-result {
+            text-align: center; font-size: 18px; font-weight: 800; color: var(--success);
+            background: #E8F8F5; padding: 10px; border-radius: 8px; border: 1px solid #A2D9CE;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- HEADER -->
+    <div class="app-header">
+        <div id="backBtn" style="display: none; cursor: pointer; font-size: 13px; margin-bottom: 10px; opacity: 0.8;" onclick="navTo('home')">
+            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="nav_back">Back</span>
+        </div>
+        <div class="header-top">
+            <span class="header-badge">HANDBOOK V48.3</span>
+            <div class="header-actions">
+                <div id="netStatus" style="font-size:10px; color:white; opacity:0.8; display:flex; align-items:center; gap:4px;">
+                    <i class="fa-solid fa-wifi"></i>
+                </div>
+                <button class="icon-btn" onclick="resetOnboarding()"><i class="fa-solid fa-question"></i></button>
+                <button id="langToggle" class="icon-btn lang-switch" onclick="toggleLanguage()">
+                    <i class="fa-solid fa-globe"></i> <span id="langLabel">EN</span>
+                </button>
+            </div>
+        </div>
+        <div class="app-title" data-i18n="header_title">Vietnam<br>Assignment Journey</div>
+        
+        <!-- GLOBAL PROGRESS BAR -->
+        <div class="progress-container">
+            <div id="globalProgress" class="progress-bar"></div>
+        </div>
+        <div class="progress-text"><span data-i18n="progress_text">Completed:</span> <span id="progressText">0%</span></div>
+    </div>
+
+    <!-- PAGE: HOME (MENU) -->
+    <div id="home" class="page active">
+        <h3 style="margin-bottom: 20px; color: var(--text-sub); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;" data-i18n="home_select">Select Program</h3>
+        <div class="menu-grid">
+            <div class="menu-item" style="background:white; padding:20px; border-radius:16px; box-shadow:var(--shadow); display:flex; gap:20px; align-items:center; cursor:pointer; border: 1px solid transparent; transition:0.2s;" onclick="navTo('lite')">
+                <div style="font-size:28px; color:var(--primary); background: var(--primary-light); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-plane"></i></div>
+                <div style="flex: 1;">
+                    <div style="font-weight:700; font-size:16px; margin-bottom: 4px; color: var(--text-main);" data-i18n="menu_lite">Business Trip</div>
+                    <div style="font-size:12px; color:var(--text-sub);" data-i18n="menu_lite_desc">Lite Package (0-2 Months)</div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#BDC3C7;"></i>
+            </div>
+             <div class="menu-item" style="background:white; padding:20px; border-radius:16px; box-shadow:var(--shadow); display:flex; gap:20px; align-items:center; opacity:0.6; border: 1px solid transparent;">
+                <div style="font-size:28px; color:#7F8C8D; background: #F2F3F4; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-briefcase"></i></div>
+                <div style="flex: 1;">
+                    <div style="font-weight:700; font-size:16px; margin-bottom: 4px; color: var(--text-main);" data-i18n="menu_full">Long Term</div>
+                    <div style="font-size:12px; color:var(--text-sub);" data-i18n="menu_coming">Coming Soon</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top:30px; padding:20px; background:white; border-radius:16px; border:1px solid #eee; box-shadow: var(--shadow);">
+            <div style="font-weight:700; font-size:13px; margin-bottom:10px; display: flex; align-items: center; gap: 8px;" data-i18n="home_offline_title"><i class="fa-solid fa-download" style="color: var(--primary);"></i> Offline Usage Guide</div>
+            <div style="font-size:12px; color:var(--text-sub); line-height:1.6;">
+                <span data-i18n="home_offline_desc">This app works 90% offline.</span> <br>
+                <span style="color:var(--success); font-weight: 600;" data-i18n="home_offline_note">*Split AI Features are ready.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: LITE (MAIN CONTENT) -->
+    <div id="lite" class="page">
+        
+        <!-- 1. JOURNEY MAP -->
+        <div class="journey-map">
+            <div class="journey-line"></div>
+            <div class="journey-step active" onclick="filterPhase('prep')">
+                <div class="step-circle"><i class="fa-solid fa-suitcase"></i></div>
+                <div class="step-label" data-i18n="step_prep">Prep</div>
+            </div>
+            <div class="journey-step" onclick="filterPhase('arrive')">
+                <div class="step-circle"><i class="fa-solid fa-plane-arrival"></i></div>
+                <div class="step-label" data-i18n="step_arrive">Arrive</div>
+            </div>
+            <div class="journey-step" onclick="filterPhase('meet')">
+                <div class="step-circle"><i class="fa-solid fa-handshake"></i></div>
+                <div class="step-label" data-i18n="step_meet">Meet</div>
+            </div>
+            <div class="journey-step" onclick="filterPhase('social')">
+                <div class="step-circle"><i class="fa-solid fa-utensils"></i></div>
+                <div class="step-label" data-i18n="step_social">Social</div>
+            </div>
+        </div>
+
+        <!-- 2. QUICK ACCESS -->
+        <div class="quick-access-grid">
+            <div class="qa-btn" onclick="scrollToId('card-money')">
+                <div class="qa-icon"><i class="fa-solid fa-coins"></i></div>
+                <div class="qa-text" data-i18n="qa_money">Money</div>
+            </div>
+            <div class="qa-btn" onclick="scrollToId('card-flashcards')">
+                <div class="qa-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <div class="qa-text" data-i18n="qa_vocab">Vocab</div>
+            </div>
+            <div class="qa-btn" onclick="scrollToId('card-cq')">
+                <div class="qa-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="qa-text" data-i18n="qa_cq">CQ Test</div>
+            </div>
+            <div class="qa-btn" onclick="scrollToId('card-lang-ai')">
+                <div class="qa-icon"><i class="fa-solid fa-language"></i></div>
+                <div class="qa-text" data-i18n="qa_trans">Translator</div>
+            </div>
+        </div>
+
+        <!-- 3. SEARCH BAR -->
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search (e.g., Taxi, Gift, Hello)..." data-i18n-placeholder="ph_search" onkeyup="filterContent()">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        </div>
+
+        <!-- 4. CONTENT MODULES -->
+        <div id="content-area">
+            
+            <!-- PHASE: PREP -->
+            <div class="phase-section" data-phase="prep">
+                <div class="phase-label" data-i18n="phase_1">Phase 1: Before You Go</div>
+                
+                <!-- Card: Safety & Logistics -->
+                <div class="card tools" data-keywords="visa sim grab taxi safety app">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-suitcase"></i> <span data-i18n="card_survival">Survival Guide & Apps</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="checklist-container">
+                            <div style="font-weight:700; font-size:12px; margin-bottom:5px; padding: 0 5px; color: var(--c-tools);" data-i18n="cl_header_trip">Pre-Trip Checklist</div>
+                            <div id="cl-trip"></div> 
+                        </div>
+                        
+                        <div class="concept-box">
+                            <div class="concept-head" data-i18n="dl_apps">Download Apps</div>
+                            <div class="app-list">
+                                <!-- Grab -->
+                                <div class="app-item">
+                                    <div class="app-info">
+                                        <div class="app-icon"><i class="fa-solid fa-car"></i></div>
+                                        <div>
+                                            <div class="app-name">Grab</div>
+                                            <div class="app-cat">Transport & Food</div>
+                                        </div>
+                                    </div>
+                                    <div class="store-links">
+                                        <a href="https://apps.apple.com/us/app/grab-superapp/id647268330" target="_blank" class="store-btn ios"><i class="fa-brands fa-apple"></i></a>
+                                        <a href="https://play.google.com/store/apps/details?id=com.grabtaxi.passenger" target="_blank" class="store-btn android"><i class="fa-brands fa-android"></i></a>
+                                    </div>
+                                </div>
+                                <!-- Google Translate -->
+                                <div class="app-item">
+                                    <div class="app-info">
+                                        <div class="app-icon"><i class="fa-solid fa-language"></i></div>
+                                        <div>
+                                            <div class="app-name">Translate</div>
+                                            <div class="app-cat">Offline Mode</div>
+                                        </div>
+                                    </div>
+                                    <div class="store-links">
+                                        <a href="https://apps.apple.com/us/app/google-translate/id414706506" target="_blank" class="store-btn ios"><i class="fa-brands fa-apple"></i></a>
+                                        <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.translate" target="_blank" class="store-btn android"><i class="fa-brands fa-android"></i></a>
+                                    </div>
+                                </div>
+                                <!-- Zalo -->
+                                <div class="app-item">
+                                    <div class="app-info">
+                                        <div class="app-icon"><i class="fa-solid fa-comment"></i></div>
+                                        <div>
+                                            <div class="app-name">Zalo</div>
+                                            <div class="app-cat">Local Chat</div>
+                                        </div>
+                                    </div>
+                                    <div class="store-links">
+                                        <a href="https://apps.apple.com/vn/app/zalo/id579523206" target="_blank" class="store-btn ios"><i class="fa-brands fa-apple"></i></a>
+                                        <a href="https://play.google.com/store/apps/details?id=com.zing.zalo" target="_blank" class="store-btn android"><i class="fa-brands fa-android"></i></a>
+                                    </div>
+                                </div>
+                                <!-- Duolingo -->
+                                <div class="app-item">
+                                    <div class="app-info">
+                                        <div class="app-icon"><i class="fa-solid fa-dove"></i></div>
+                                        <div>
+                                            <div class="app-name">Duolingo</div>
+                                            <div class="app-cat">Learn Basics</div>
+                                        </div>
+                                    </div>
+                                    <div class="store-links">
+                                        <a href="https://apps.apple.com/us/app/duolingo-language-lessons/id570060128" target="_blank" class="store-btn ios"><i class="fa-brands fa-apple"></i></a>
+                                        <a href="https://play.google.com/store/apps/details?id=com.duolingo" target="_blank" class="store-btn android"><i class="fa-brands fa-android"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-2" style="margin-top: 10px;">
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="sim_card">Sim Card & Internet</div>
+                                <div class="concept-body" data-i18n="sim_card_desc">
+                                    <ul>
+                                        <li><b>Airport:</b> Viettel/Vinaphone (~250k VND). Need Passport.</li>
+                                        <li><b>eSIM:</b> Convenient (Airalo/Holafly). No registration queue.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="power_title">Power & Plugs</div>
+                                <div class="concept-body" data-i18n="power_desc">220V, 50Hz. <br>Sockets: Type A (Flat), C (Round), F. Universal adapter recommended.</div>
+                            </div>
+                        </div>
+                        
+                        <!-- External Resources -->
+                        <div style="margin-top:15px; font-weight:700; font-size:11px; color:var(--text-sub); text-transform: uppercase;" data-i18n="ext_res">External Resources</div>
+                        <button class="ai-summary-btn" onclick="summarizeResources('safety')">
+                            <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_summary">AI Quick Summary</span>
+                        </button>
+                        <div id="summary-safety" class="ai-summary-content"></div>
+                        <ul class="resource-list">
+                            <li><a href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/vietnam" target="_blank" class="resource-link"><i class="fa-solid fa-notes-medical"></i> CDC Travel Health</a></li>
+                            <li><a href="https://www.internationalsos.com/" target="_blank" class="resource-link"><i class="fa-solid fa-kit-medical"></i> International SOS</a></li>
+                        </ul>
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+
+                <!-- Card: Money -->
+                <div class="card lang" id="card-money" data-keywords="money currency dong cash tip">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-money-bill-wave"></i> <span data-i18n="card_money">Money Essentials</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="money-box">
+                            <div class="money-icon"><i class="fa-solid fa-tag"></i></div>
+                            <div class="money-text">
+                                <span class="money-big" data-i18n="money_trick">The "k" Trick</span>
+                                <span data-i18n="money_trick_desc">Drop 3 zeros. 50,000 = "50k".<br>Roughly: 100k VND ≈ 140 THB / 4 USD.</span>
+                            </div>
+                        </div>
+                        <!-- Currency Converter -->
+                        <div class="converter-container">
+                            <div style="font-weight:700; font-size:12px; color:var(--text-sub); margin-bottom: 5px;" data-i18n="conv_title">Currency Converter</div>
+                            <div class="conv-input-group">
+                                <input type="number" id="vndInput" class="conv-input" placeholder="50" oninput="convertCurrency()">
+                                <span class="conv-label" style="color:var(--c-lang)">k VND</span>
+                            </div>
+                            <div class="conv-result" id="thbOutput">0 THB</div>
+                        </div>
+
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE: ARRIVE -->
+            <div class="phase-section" data-phase="arrive">
+                <div class="phase-label" data-i18n="phase_2">Phase 2: On Arrival</div>
+                
+                <!-- Card: Wellness -->
+                <div class="card health" id="card-wellness" data-keywords="health hospital water mood">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="card_wellness">Wellness Check</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="wellness-box">
+                            <div class="wellness-title">
+                                <span data-i18n="well_daily">Daily Check-in</span>
+                                <span style="cursor:pointer; font-weight:400; font-size:11px; text-decoration:underline;" onclick="resetWellness()" data-i18n="well_reset">Reset</span>
+                            </div>
+                            <div style="text-align:center; font-size:11px; margin-bottom:5px; color:#666;" data-i18n="well_feel">How do you feel?</div>
+                            <div class="mood-selector">
+                                <button class="mood-btn" id="mood-1" onclick="setMood(1)"><i class="fa-regular fa-face-tired"></i></button>
+                                <button class="mood-btn" id="mood-2" onclick="setMood(2)"><i class="fa-regular fa-face-meh"></i></button>
+                                <button class="mood-btn" id="mood-3" onclick="setMood(3)"><i class="fa-regular fa-face-smile-beam"></i></button>
+                            </div>
+                            <div style="text-align:center; font-size:11px; margin-bottom:5px; color:#666;" data-i18n="well_water">Water Intake (Glasses)</div>
+                            <div class="water-tracker">
+                                <button class="water-btn" onclick="updateWater(-1)">-</button>
+                                <span class="water-count" id="waterCount">0</span>
+                                <button class="water-btn" onclick="updateWater(1)">+</button>
+                            </div>
+                        </div>
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+
+                <!-- Card: Safety -->
+                <div class="card tools" id="card-safety" data-keywords="traffic thief water ice hospital emergency taxi">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="card_safety">Safety On The Ground</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="grid-2">
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="cross_road">Crossing Road</div>
+                                <div class="concept-body" data-i18n="cross_road_desc">Walk steady. Don't stop. Raise hand. Eye contact.</div>
+                            </div>
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="phone_safe">Phone Safety</div>
+                                <div class="concept-body" data-i18n="phone_safe_desc">Don't use phone near road edge. Snatch theft is real.</div>
+                            </div>
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="taxi_safe">Taxi Safety</div>
+                                <div class="concept-body" data-i18n="taxi_safe_desc">Use Grab or trusted brands (Mai Linh/Vinasun). Avoid meterless cars.</div>
+                            </div>
+                            <div class="concept-box">
+                                <div class="concept-head" data-i18n="water_safe">Water & Ice</div>
+                                <div class="concept-body" data-i18n="water_safe_desc">Bottled water only. Tube ice is generally safe in restaurants.</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:15px; padding: 10px; background: #FDEDEC; border-radius: 8px; border: 1px solid #F5B7B1; font-weight:700; font-size:12px; color:var(--error); text-align: center;">
+                            <i class="fa-solid fa-phone"></i> <span data-i18n="emergency_title">Emergency: Police 113, Ambulance 115</span>
+                        </div>
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE: MEETING -->
+            <div class="phase-section" data-phase="meet">
+                <div class="phase-label" data-i18n="phase_3">Phase 3: Business Time</div>
+
+                <!-- Card: Etiquette -->
+                <div class="card business" data-keywords="meeting namecard dress gift punctuality">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-user-tie"></i> <span data-i18n="card_etiquette">Meeting Etiquette</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="checklist-container">
+                            <div style="font-weight:700; font-size:12px; margin-bottom:5px; padding: 0 5px; color: var(--c-business);" data-i18n="cl_header_meet">Meeting Prep</div>
+                            <div id="cl-meet"></div>
+                        </div>
+                        <ul class="resource-list" style="margin-top: 15px;">
+                            <li style="border:none; margin:0;"><i class="fa-solid fa-check" style="color:var(--success); margin-right:8px;"></i> <strong data-i18n="tip_hierarchy">Hierarchy:</strong> <span data-i18n="tip_hierarchy_desc">Greet eldest/senior first.</span></li>
+                            <li style="border:none; margin:0;"><i class="fa-solid fa-check" style="color:var(--success); margin-right:8px;"></i> <strong data-i18n="tip_cards">Cards:</strong> <span data-i18n="tip_cards_desc">Give/Receive with 2 hands. Read it.</span></li>
+                            <li style="border:none; margin:0;"><i class="fa-solid fa-check" style="color:var(--success); margin-right:8px;"></i> <strong data-i18n="tip_tea">Tea:</strong> <span data-i18n="tip_tea_desc">Wait for host to invite.</span></li>
+                        </ul>
+                        <!-- Resources -->
+                        <div style="margin-top:15px; font-weight:700; font-size:11px; color:var(--text-sub); text-transform: uppercase;" data-i18n="ext_res">Resources</div>
+                        <button class="ai-summary-btn" onclick="summarizeResources('business')">
+                            <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_summary">AI Quick Summary</span>
+                        </button>
+                        <div id="summary-business" class="ai-summary-content"></div>
+                        <ul class="resource-list">
+                             <li><a href="https://www.vietnam-briefing.com/doing-business-guide/vietnam/business-culture-and-etiquette" target="_blank" class="resource-link"><i class="fa-solid fa-file-contract"></i> Vietnam Briefing</a></li>
+                             <li><a href="https://businessculture.org/southern-asia/vietnam/" target="_blank" class="resource-link"><i class="fa-solid fa-landmark"></i> Business Culture Vietnam</a></li>
+                             <li><a href="https://www.trade.gov/country-commercial-guides/vietnam-market-overview" target="_blank" class="resource-link"><i class="fa-solid fa-scale-unbalanced"></i> Export.gov VN</a></li>
+                             <li><a href="https://www.aseanbriefing.com/news/category/vietnam/" target="_blank" class="resource-link"><i class="fa-solid fa-newspaper"></i> ASEAN Briefing</a></li>
+                             <li><a href="https://passport-to-trade.org/vietnam/business-culture/" target="_blank" class="resource-link"><i class="fa-solid fa-passport"></i> Passport to Trade 2.0</a></li>
+                        </ul>
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+
+                <!-- Card: Culture Insights -->
+                <div class="card culture" data-keywords="face hierarchy indirect yes no north south">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="card_culture">Culture: Deep Dive</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content">
+                         
+                         <!-- AI CULTURAL ADVISOR -->
+                         <div class="ai-box" style="border-color: var(--c-culture); background: #FFF8E1;">
+                            <div class="ai-header" style="color: var(--c-culture);"><i class="fa-solid fa-user-graduate"></i> <span data-i18n="ai_advisor_title">AI Cultural Advisor</span></div>
+                            <div class="ai-input-group">
+                                <input type="text" id="cultureInput" class="ai-input" placeholder="Ask about manners, gifts, or taboos..." data-i18n-placeholder="ph_ai_culture" style="border-color: var(--c-culture);">
+                                <button class="ai-send-btn" onclick="askGemini('culture', this)" style="background: var(--c-culture);"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                            <div id="cultureResponse" class="ai-response" style="border-color: var(--c-culture); color: #7E5109;"></div>
+                        </div>
+
+                         <div class="concept-box" style="margin-bottom:15px;">
+                            <div class="concept-head"><i class="fa-solid fa-triangle-exclamation" style="color: #E67E22;"></i> <span data-i18n="yes_trap">The "Yes" Trap</span></div>
+                            <div class="concept-body" data-i18n="yes_trap_desc">"Vâng" (Yes) often means "I'm listening", NOT "I agree". Be explicit.</div>
+                        </div>
+                        
+                        <!-- Comparison Table -->
+                        <div style="font-weight:700; font-size:12px; margin-top:15px; margin-bottom:5px; color: var(--c-culture);" data-i18n="north_south">North vs South</div>
+                        <table class="compare-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="hanoi">Hanoi (North)</th>
+                                    <th data-i18n="hcmc">HCMC (South)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="ns_row1_1">Formal, Political</td>
+                                    <td data-i18n="ns_row1_2">Open, Commercial</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="ns_row2_1">Indirect, High Context</td>
+                                    <td data-i18n="ns_row2_2">Direct, Straightforward</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="ns_row3_1">4 Seasons (Cold)</td>
+                                    <td data-i18n="ns_row3_2">2 Seasons (Hot)</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="ns_row4_1">Saving, Conservative</td>
+                                    <td data-i18n="ns_row4_2">Spending, Modern</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="ns_row5_1">Salty, Traditional</td>
+                                    <td data-i18n="ns_row5_2">Sweet, Spicy, Bold</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Scenario Game -->
+                        <div class="scenario-box">
+                            <div class="scenario-title"><i class="fa-solid fa-gamepad"></i> <span data-i18n="mini_scenario">Mini-Scenario</span></div>
+                            <div id="scenario-text-dynamic" class="scenario-text">Loading scenario...</div>
+                            <div id="scenario-options-dynamic" class="scenario-options"></div>
+                            <div id="scenarioFeedback" class="feedback-msg"></div>
+                            <button style="margin-top:10px; font-size:11px; background:#F2F3F4; border:none; padding:6px 12px; border-radius:15px; cursor:pointer; color: var(--text-sub); font-weight: 600;" onclick="loadRandomScenario()"><span data-i18n="btn_next_scenario">Next Scenario</span> <i class="fa-solid fa-rotate"></i></button>
+                        </div>
+                        
+                        <!-- Resources -->
+                        <div style="margin-top:15px; font-weight:700; font-size:11px; color:var(--text-sub); text-transform: uppercase;" data-i18n="ext_res">Resources</div>
+                        <button class="ai-summary-btn" onclick="summarizeResources('culture')">
+                            <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_summary">AI Quick Summary</span>
+                        </button>
+                        <div id="summary-culture" class="ai-summary-content"></div>
+                        <ul class="resource-list">
+                            <li><a href="https://www.hofstede-insights.com/country/vietnam/" target="_blank" class="resource-link"><i class="fa-solid fa-chart-bar"></i> Hofstede Insights</a></li>
+                            <li><a href="https://www.commisceo-global.com/resources/country-guides/vietnam-guide" target="_blank" class="resource-link"><i class="fa-solid fa-book-open"></i> Commisceo Global</a></li>
+                            <li><a href="http://www.culturecrossing.net/basics_business_student.php?id=219" target="_blank" class="resource-link"><i class="fa-solid fa-globe"></i> Culture Crossing Guide</a></li>
+                            <li><a href="https://www.kwintessential.co.uk/resources/country-profiles/vietnam" target="_blank" class="resource-link"><i class="fa-solid fa-file-alt"></i> Kwintessential</a></li>
+                        </ul>
+
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+
+                <!-- Card: CQ Test -->
+                <div class="card virtual" id="card-cq" data-keywords="quiz test cq cultural intelligence">
+                     <div class="card-border"></div>
+                     <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-brain"></i> <span data-i18n="card_cq">CQ Mini-Test</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                     </div>
+                     <div class="card-content">
+                        <div class="cq-box">
+                            <div id="cq-question" style="font-size:13px; font-weight: 600; margin-bottom:15px; min-height: 36px; color: var(--text-main);"></div>
+                            <div id="cq-options-container"></div>
+                            <div id="cq-feedback" class="feedback-msg"></div>
+                            <div class="cq-nav">
+                                <span id="cq-progress" style="font-size:11px; color:#95A5A6; align-self:center;">1/5</span>
+                                <button class="cq-nav-btn" onclick="nextCQ()">Next <i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            <div id="cq-score" class="cq-score"></div>
+                        </div>
+                     </div>
+                </div>
+
+            </div>
+
+            <!-- PHASE: SOCIAL -->
+            <div class="phase-section" data-phase="social">
+                <div class="phase-label" data-i18n="phase_4">Phase 4: Socializing</div>
+
+                <!-- Card: Language -->
+                <div class="card lang" id="card-flashcards" data-keywords="hello thank you cheers language words">
+                    <div class="card-border"></div>
+                    <div class="card-header-row" onclick="toggleCard(this)">
+                        <div class="card-title"><i class="fa-solid fa-comments"></i> <span data-i18n="card_lang">Survival Phrases</span></div>
+                        <i class="fa-solid fa-chevron-down card-expand-icon"></i>
+                    </div>
+                    <div class="card-content" id="card-lang-ai"> 
+                        
+                        <!-- AI TRANSLATOR -->
+                        <div class="ai-box" style="border-color: var(--c-lang); background: #F9EBEE;">
+                            <div class="ai-header" style="color: var(--c-lang);"><i class="fa-solid fa-language"></i> <span data-i18n="ai_trans_title">AI Translator</span></div>
+                            <div class="ai-input-group">
+                                <input type="text" id="langInput" class="ai-input" placeholder="Type text to translate..." data-i18n-placeholder="ph_ai_trans" style="border-color: var(--c-lang);">
+                                <button class="ai-send-btn" onclick="askGemini('lang', this)" style="background: var(--c-lang);"><i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                            <div id="langResponse" class="ai-response" style="border-color: var(--c-lang); color: #C0392B;"></div>
+                        </div>
+
+                        <div class="flashcard-container">
+                            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                                <div class="fc-content" id="fc-front">
+                                    <div class="fc-main" id="fc-word">Xin Chào</div>
+                                    <div class="fc-sound" style="margin-top: 10px;" data-i18n="fc_tap">Tap to flip</div>
+                                </div>
+                                <div class="fc-content" id="fc-back" style="display:none;">
+                                    <div class="fc-trans" id="fc-trans">Hello</div>
+                                    <div class="fc-sound" id="fc-sound">(Sin chow)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fc-controls">
+                            <button class="fc-btn" onclick="prevCard()"><i class="fa-solid fa-backward-step"></i></button>
+                            <button class="fc-btn play" onclick="speakCurrentCard()"><i class="fa-solid fa-volume-high"></i></button>
+                            <button class="fc-btn" onclick="nextCard()"><i class="fa-solid fa-forward-step"></i></button>
+                        </div>
+                        <div style="text-align:center; margin-top:20px; font-weight:700; color:var(--c-lang); background: #FDEDEC; padding: 10px; border-radius: 8px;">
+                            <i class="fa-solid fa-glass-cheers"></i> <span data-i18n="cheers_text">Cheers: "Một, Hai, Ba, Dô!"</span>
+                        </div>
+                        
+                        <!-- Resources -->
+                        <div style="margin-top:15px; font-weight:700; font-size:11px; color:var(--text-sub); text-transform: uppercase;" data-i18n="ext_res">Resources</div>
+                        <button class="ai-summary-btn" onclick="summarizeResources('language')">
+                            <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_summary">AI Quick Summary</span>
+                        </button>
+                        <div id="summary-language" class="ai-summary-content"></div>
+                        <ul class="resource-list">
+                            <li><a href="https://forvo.com/languages/vi/" target="_blank" class="resource-link"><i class="fa-solid fa-ear-listen"></i> Forvo (Pronunciation)</a></li>
+                            <li><a href="https://www.duolingo.com/course/vi/en/" target="_blank" class="resource-link"><i class="fa-solid fa-dove"></i> Duolingo Vietnamese</a></li>
+                        </ul>
+                        
+                        <button class="read-btn" onclick="markRead(this)" data-i18n="mark_read">Mark as Read</button>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- End Content Area -->
+
+    </div>
+
+    <!-- ONBOARDING MODAL -->
+    <div id="onboardingOverlay" class="modal-overlay">
+        <div class="onboarding-card">
+            <div class="close-ob" onclick="closeOnboarding()"><i class="fa-solid fa-xmark"></i></div>
+            <div class="ob-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div class="ob-title" id="obTitle" data-i18n="ob_title_1">Welcome to Your Journey!</div>
+            <div class="ob-text" id="obDesc" data-i18n="ob_desc_1">
+                Your ultimate guide to Vietnam business trips.
+                Follow the timeline, use smart tools, and ask our AI expert anything.
+            </div>
+            <div class="ob-steps">
+                <div class="ob-step active" id="step1"></div>
+                <div class="ob-step" id="step2"></div>
+                <div class="ob-step" id="step3"></div>
+            </div>
+            <button class="ob-btn" id="obBtn" onclick="nextObStep()" data-i18n="ob_btn_next">Next</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast">Notification</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+    <button class="nav-btn active" onclick="navTo('home')" id="nav-home"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Home</span></button>
+    <button class="nav-btn" onclick="navTo('lite')" id="nav-lite"><i class="fa-solid fa-compass"></i> <span data-i18n="nav_guide">Guide</span></button>
+    <button class="nav-btn" onclick="window.scrollTo(0,0)"><i class="fa-solid fa-arrow-up"></i> <span data-i18n="nav_top">Top</span></button>
+</div>
+
+<script>
+    // --- GEMINI API CONFIGURATION ---
+    const apiKey = "AIzaSyDwMdygyy9uda9GqdNqng_vbMmVoa46WYc"; 
+    
+    // --- VARIABLES & STATE ---
+    let currentLang = 'en'; 
+    let progress = 0;
+    const totalPoints = 15; 
+    
+    // --- TRANSLATIONS (COMPREHENSIVE) ---
+    const translations = {
+        th: {
+            // Onboarding
+            ob_title_1: "ยินดีต้อนรับสู่การเดินทาง!",
+            ob_desc_1: "คู่มือฉบับสมบูรณ์สำหรับการทำงานในเวียดนาม",
+            ob_title_2: "ติดตามไทม์ไลน์",
+            ob_desc_2: "เตรียมตัวให้พร้อมในแต่ละขั้นตอน ตั้งแต่ก่อนเดินทางจนถึงวันกลับ",
+            ob_title_3: "ผู้ช่วย AI อัจฉริยะ",
+            ob_desc_3: "แปลภาษา ปรึกษาวัฒนธรรม หรือสรุปข้อมูลได้ทันที",
+            ob_btn_next: "ถัดไป",
+            ob_btn_start: "เริ่มเลย!",
+
+            // General
+            header_title: "Vietnam<br>Assignment Journey",
+            home_select: "เลือกโปรแกรม",
+            menu_lite: "ทริปธุรกิจ",
+            menu_lite_desc: "แพ็กเกจ Lite (0-2 เดือน)",
+            menu_full: "ระยะยาว",
+            menu_coming: "เร็วๆ นี้",
+            home_offline_title: "การใช้งานแบบออฟไลน์",
+            home_offline_desc: "แอปนี้ทำงานแบบออฟไลน์ได้ 90%",
+            home_offline_note: "*ฟีเจอร์ AI พร้อมใช้งานแล้ว",
+            nav_back: "กลับ",
+            nav_home: "หน้าหลัก",
+            nav_guide: "คู่มือ",
+            nav_top: "บนสุด",
+            progress_text: "ความคืบหน้า:",
+            mark_read: "อ่านแล้ว",
+            ext_res: "แหล่งข้อมูลภายนอก",
+            btn_summary: "AI สรุปเนื้อหา",
+            btn_next_scenario: "สถานการณ์ถัดไป",
+            
+            // Journey Steps
+            step_prep: "เตรียมตัว",
+            step_arrive: "ถึงแล้ว",
+            step_meet: "ประชุม",
+            step_social: "สังสรรค์",
+
+            // Quick Access
+            qa_money: "เงิน",
+            qa_vocab: "ศัพท์",
+            qa_cq: "วัดระดับ CQ",
+            qa_trans: "แปลภาษา",
+
+            // Search Placeholder
+            ph_search: "ค้นหา (เช่น แท็กซี่, ของฝาก)...",
+
+            // Phases
+            phase_1: "ระยะที่ 1: ก่อนเดินทาง",
+            phase_2: "ระยะที่ 2: เมื่อมาถึง",
+            phase_3: "ระยะที่ 3: เวลาเจรจา",
+            phase_4: "ระยะที่ 4: สังสรรค์",
+
+            // Cards Title
+            card_survival: "คู่มือเอาตัวรอด & แอป",
+            card_money: "เรื่องเงินต้องรู้",
+            card_wellness: "เช็คสุขภาพ",
+            card_safety: "ความปลอดภัยพื้นฐาน",
+            card_etiquette: "มารยาทการประชุม",
+            card_culture: "เจาะลึกวัฒนธรรม",
+            card_cq: "แบบทดสอบ CQ",
+            card_lang: "ประโยคเอาตัวรอด",
+
+            // Card Content
+            cl_header_trip: "เช็คลิสต์ก่อนเดินทาง",
+            cl_trip_0: "เช็ควีซ่า", cl_trip_1: "โหลด Grab/App", cl_trip_2: "แจ้งธนาคาร", cl_trip_3: "ประกันเดินทาง",
+            
+            dl_apps: "ดาวน์โหลดแอป",
+            dl_apps_desc: "Grab/Xanh SM (รถ), Zalo (แชท), Google Translate (โหลดออฟไลน์)",
+            sim_card: "ซิมการ์ด & เน็ต",
+            sim_card_desc: "<ul><li><b>สนามบิน:</b> Viettel (สัญญาณดีสุด)/Vinaphone (~250k) ต้องใช้พาสปอร์ต</li><li><b>eSIM:</b> สะดวกสุด (Airalo/Holafly) ไม่ต้องต่อคิว</li></ul>",
+            power_title: "ปลั๊กไฟ & แรงดัน",
+            power_desc: "220V 50Hz<br>ปลั๊ก: ขาแบน (A) หรือขากลม (C) ส่วนใหญ่ใช้ไทยเสียบได้เลย แต่ควรพก Adapter",
+            
+            money_trick: "ทริคตัว k",
+            money_trick_desc: "ตัดศูนย์ 3 ตัวหลัง 50,000 = '50k'.<br>คร่าวๆ: 100k ดอง ≈ 140 บาท",
+            
+            well_daily: "บันทึกประจำวัน",
+            well_reset: "รีเซ็ต",
+            well_feel: "วันนี้รู้สึกอย่างไร?",
+            well_water: "ดื่มน้ำ (แก้ว)",
+            
+            cross_road: "การข้ามถนน",
+            cross_road_desc: "เดินความเร็วคงที่ ห้ามหยุด ห้ามถอย สบตาคนขับ",
+            phone_safe: "ระวังมือถือ",
+            phone_safe_desc: "อย่ายืนเล่นริมถนน ระวังโจรฉกมือถือ (Snatch Theft)",
+            emergency_title: "ฉุกเฉิน: ตำรวจ 113, รถพยาบาล 115",
+            
+            cl_header_meet: "เตรียมตัวก่อนประชุม",
+            cl_meet_0: "นามบัตร", cl_meet_1: "ของขวัญ (ห่อสวยๆ)", cl_meet_2: "ชุดทางการ", cl_meet_3: "ข้อมูลบริษัท",
+            
+            tip_hierarchy: "อาวุโส:", tip_hierarchy_desc: "ทักทายผู้ใหญ่สุดก่อนเสมอ",
+            tip_cards: "นามบัตร:", tip_cards_desc: "ยื่น/รับ ด้วย 2 มือ อ่านก่อนเก็บ",
+            tip_tea: "น้ำชา:", tip_tea_desc: "รอเจ้าภาพเชิญดื่ม",
+            
+            ai_advisor_title: "ที่ปรึกษาวัฒนธรรม AI",
+            ph_ai_culture: "ถามเกี่ยวกับมารยาท ของขวัญ หรือข้อห้าม...",
+            loading_ai: "กำลังหาคำตอบ...",
+            
+            yes_trap: "กับดักคำว่า Yes",
+            yes_trap_desc: "'Vâng' (ครับ/ค่ะ) อาจแปลว่า 'ฟังอยู่' ไม่ได้แปลว่า 'ตกลง' เสมอไป",
+            
+            north_south: "เหนือ vs ใต้",
+            hanoi: "ฮานอย (เหนือ)", hcmc: "โฮจิมินห์ (ใต้)",
+            ns_row1_1: "ทางการ, การเมือง", ns_row1_2: "เปิดกว้าง, การค้า",
+            ns_row2_1: "อ้อมค้อม, นัยยะสูง", ns_row2_2: "ตรงไปตรงมา",
+            ns_row3_1: "4 ฤดู (มีหนาว), ชื้น", ns_row3_2: "2 ฤดู (ร้อน/ฝน), ร้อนตลอดปี",
+            ns_row4_1: "ประหยัด, เก็บออม", ns_row4_2: "กล้าใช้จ่าย, ทันสมัย",
+            ns_row5_1: "รสชาติกลมกล่อม, เค็มนำ", ns_row5_2: "รสจัดจ้าน, หวานนำ",
+            
+            mini_scenario: "สถานการณ์จำลอง",
+            cq_ans_wrong: "❌ ไม่ถูกต้อง",
+            
+            ai_trans_title: "ล่ามแปลภาษา AI",
+            ph_ai_trans: "พิมพ์ข้อความที่ต้องการแปล...",
+            fc_tap: "แตะเพื่อดูคำแปล",
+            cheers_text: "ชนแก้ว: \"โหมด, ฮาย, บา, โย่!\"",
+            listen: "ฟังเสียง",
+
+            taxi_safe: "ระวังแท็กซี่",
+            taxi_safe_desc: "ใช้ Grab หรือแท็กซี่สีเขียว (Mai Linh)/สีขาว (Vinasun) เลี่ยงรถไม่มีมิเตอร์",
+            water_safe: "น้ำดื่ม & น้ำแข็ง",
+            water_safe_desc: "ดื่มน้ำขวดเท่านั้น (No Tap Water) น้ำแข็งหลอดอนามัยทานได้",
+
+            conv_title: "เครื่องมือแปลงค่าเงิน",
+            conv_placeholder: "ระบุจำนวน k (เช่น 50)",
+            conv_result: "ผลลัพธ์:"
+        },
+        en: {
+            // Onboarding
+            ob_title_1: "Welcome to Your Journey!",
+            ob_desc_1: "Your ultimate guide to Vietnam business trips.",
+            ob_title_2: "Follow the Timeline",
+            ob_desc_2: "Step-by-step guidance from preparation to departure.",
+            ob_title_3: "Smart AI Assistant",
+            ob_desc_3: "Translate, ask for advice, and summarize instantly.",
+            ob_btn_next: "Next",
+            ob_btn_start: "Let's Go!",
+
+            // General
+            header_title: "Vietnam<br>Assignment Journey",
+            home_select: "Select Program",
+            menu_lite: "Business Trip",
+            menu_lite_desc: "Lite Package (0-2 Months)",
+            menu_full: "Long Term",
+            menu_coming: "Coming Soon",
+            home_offline_title: "Offline Usage Guide",
+            home_offline_desc: "This app works 90% offline.",
+            home_offline_note: "*Split AI Features are ready.",
+            nav_back: "Back",
+            nav_home: "Home",
+            nav_guide: "Guide",
+            nav_top: "Top",
+            progress_text: "Completed:",
+            mark_read: "Mark as Read",
+            ext_res: "External Resources",
+            btn_summary: "AI Quick Summary",
+            btn_next_scenario: "Next Scenario",
+
+            // Journey Steps
+            step_prep: "Prep",
+            step_arrive: "Arrive",
+            step_meet: "Meet",
+            step_social: "Social",
+
+            // Quick Access
+            qa_money: "Money",
+            qa_vocab: "Vocab",
+            qa_cq: "CQ Test",
+            qa_trans: "Translator",
+
+            // Search Placeholder
+            ph_search: "Search (e.g., Taxi, Gift, Hello)...",
+
+            // Phases
+            phase_1: "Phase 1: Before You Go",
+            phase_2: "Phase 2: On Arrival",
+            phase_3: "Phase 3: Business Time",
+            phase_4: "Phase 4: Socializing",
+
+            // Cards Title
+            card_survival: "Survival Guide & Apps",
+            card_money: "Money Essentials",
+            card_wellness: "Wellness Check",
+            card_safety: "Safety On The Ground",
+            card_etiquette: "Meeting Etiquette",
+            card_culture: "Culture: Deep Dive",
+            card_cq: "CQ Mini-Test",
+            card_lang: "Survival Phrases",
+
+            // Card Content
+            cl_header_trip: "Pre-Trip Checklist",
+            cl_trip_0: "Visa Check", cl_trip_1: "Download Grab", cl_trip_2: "Notify Bank", cl_trip_3: "Travel Insurance",
+            
+            dl_apps: "Download Apps",
+            dl_apps_desc: "Grab/Xanh SM (Taxi), Zalo (Chat), Google Translate (Offline Mode).",
+            sim_card: "Sim Card & Internet",
+            sim_card_desc: "<ul><li><b>Airport:</b> Viettel (Best coverage)/Vinaphone (~250k). Need Passport.</li><li><b>eSIM:</b> Convenient (Airalo/Holafly). No queue.</li></ul>",
+            power_title: "Power & Plugs",
+            power_desc: "220V, 50Hz.<br>Sockets: Type A (Flat), C (Round). Most Thai plugs fit, but bring adapter.",
+            
+            money_trick: "The 'k' Trick",
+            money_trick_desc: "Drop 3 zeros. 50,000 = '50k'.<br>Roughly: 100k VND ≈ 140 THB / 4 USD.",
+            
+            well_daily: "Daily Check-in",
+            well_reset: "Reset",
+            well_feel: "How do you feel?",
+            well_water: "Water Intake (Glasses)",
+            
+            cross_road: "Crossing Road",
+            cross_road_desc: "Walk steady. Don't stop. Raise hand. Eye contact.",
+            phone_safe: "Phone Safety",
+            phone_safe_desc: "Don't use phone near road edge. Snatch theft is real.",
+            emergency_title: "Emergency: Police 113, Ambulance 115",
+            
+            cl_header_meet: "Meeting Prep",
+            cl_meet_0: "Business Cards", cl_meet_1: "Gift (Wrapped)", cl_meet_2: "Formal Attire", cl_meet_3: "Company Profile",
+            
+            tip_hierarchy: "Hierarchy:", tip_hierarchy_desc: "Greet eldest/senior first.",
+            tip_cards: "Cards:", tip_cards_desc: "Give/Receive with 2 hands. Read it.",
+            tip_tea: "Tea:", tip_tea_desc: "Wait for host to invite.",
+            
+            ai_advisor_title: "AI Cultural Advisor",
+            ph_ai_culture: "Ask about manners, gifts, or taboos...",
+            loading_ai: "Searching for answer...",
+            
+            yes_trap: "The 'Yes' Trap",
+            yes_trap_desc: "'Vâng' (Yes) often means 'I'm listening', NOT 'I agree'. Be explicit.",
+            
+            north_south: "North vs South",
+            hanoi: "Hanoi (North)", hcmc: "HCMC (South)",
+            ns_row1_1: "Formal, Political", ns_row1_2: "Open, Commercial",
+            ns_row2_1: "Indirect, High Context", ns_row2_2: "Direct, Straightforward",
+            ns_row3_1: "4 Seasons (Cold)", ns_row3_2: "2 Seasons (Hot)",
+            ns_row4_1: "Saving, Conservative", ns_row4_2: "Spending, Modern",
+            ns_row5_1: "Salty, Traditional", ns_row5_2: "Sweet, Spicy, Bold",
+            
+            mini_scenario: "Mini-Scenario",
+            cq_ans_wrong: "❌ Incorrect",
+            
+            ai_trans_title: "AI Translator",
+            ph_ai_trans: "Type text to translate...",
+            fc_tap: "Tap to flip",
+            cheers_text: "Cheers: \"Một, Hai, Ba, Dô!\"",
+            listen: "Listen",
+
+            taxi_safe: "Taxi Safety",
+            taxi_safe_desc: "Use Grab or trusted brands (Mai Linh/Vinasun). Avoid meterless cars.",
+            water_safe: "Water & Ice",
+            water_safe_desc: "Bottled water only. Tube ice is generally safe in restaurants.",
+
+            conv_title: "Currency Converter",
+            conv_placeholder: "Enter amount in k (e.g. 50)",
+            conv_result: "Result:"
+        }
+    };
+
+    // Onboarding Steps Data
+    const onboardingSteps = [
+        {
+            icon: '<i class="fa-solid fa-map-location-dot"></i>',
+            titleKey: 'ob_title_1',
+            descKey: 'ob_desc_1'
+        },
+        {
+            icon: '<i class="fa-solid fa-list-check"></i>',
+            titleKey: 'ob_title_2',
+            descKey: 'ob_desc_2'
+        },
+        {
+            icon: '<i class="fa-solid fa-robot"></i>',
+            titleKey: 'ob_title_3',
+            descKey: 'ob_desc_3'
+        }
+    ];
+
+    let currentObStep = 0;
+
+    // Checklists Data
+    const checklists = {
+        trip: { id:'trip', items: ['cl_trip_0', 'cl_trip_1', 'cl_trip_2', 'cl_trip_3'] },
+        meet: { id:'meet', items: ['cl_meet_0', 'cl_meet_1', 'cl_meet_2', 'cl_meet_3'] }
+    };
+    
+    // Flashcards Data
+    const flashcards = [
+        { vi: 'Xin Chào', en: 'Hello', th:'สวัสดี', sound: 'Sin chow' },
+        { vi: 'Cảm ơn', en: 'Thank you', th:'ขอบคุณ', sound: 'Gahm uhn' },
+        { vi: 'Xin lỗi', en: 'Sorry/Excuse me', th:'ขอโทษ', sound: 'Sin loy' },
+        { vi: 'Bao nhiêu?', en: 'How much?', th:'เท่าไหร่', sound: 'Bao new?' }
+    ];
+    let fcIndex = 0;
+
+    // Scenarios Data
+    const scenarios = [
+        {
+            question: { th: "หลังจากประชุม Partners ชวนดื่มต่อแต่คุณเหนื่อยมาก?", en: "Partner invites for drinks but you are tired?" },
+            options: [
+                { text: { th: "ปฏิเสธเพราะเหนื่อย", en: "Refuse politely" }, correct: false },
+                { text: { th: "ไปร่วมดื่มเพื่อสร้างสัมพันธ์", en: "Go to build relationship" }, correct: true }
+            ],
+            feedback: { correct: { th: "✅ ถูกต้อง! Relationship มาก่อนเสมอ", en: "✅ Correct! Relationship comes first." }, wrong: { th: "❌ ไม่แนะนำ: อาจเสียน้ำใจ", en: "❌ Not Recommended: Might cause loss of face." } }
+        },
+        {
+            question: { th: "บิลอาหารกลางวันมาถึง ใครจ่าย?", en: "Lunch bill arrives. Who pays?" },
+            options: [
+                { text: { th: "หารกัน (AA)", en: "Split it" }, correct: false },
+                { text: { th: "เจ้าภาพ (คนเชิญ)", en: "The Host (Inviter)" }, correct: true }
+            ],
+            feedback: { correct: { th: "✅ ถูกต้อง! เจ้าภาพต้องดูแล", en: "✅ Correct! Host pays." }, wrong: { th: "❌ ไม่ใช่ธรรมเนียมเวียดนาม", en: "❌ Incorrect cultural norm." } }
+        }
+    ];
+    let currentScenario = null;
+
+    // CQ Test Data
+    const cqQuestionBank = [
+        { q: {th: "อะไรสำคัญสุดในประชุมแรก?", en: "Most important in 1st meeting?"}, a: {th: "เซ็นสัญญา", en: "Sign Contract"}, b: {th: "สร้างสัมพันธ์", en: "Build Relationship"}, correct: 1, feedback: {th: "✅ ถูกต้อง! Relationship First", en: "✅ Correct! Relationship First"} },
+        { q: {th: "เรียกชื่อ Partner 'Nguyen Van Hung'?", en: "Address 'Nguyen Van Hung'?"}, a: {th: "Mr. Nguyen", en: "Mr. Nguyen"}, b: {th: "Mr. Hung", en: "Mr. Hung"}, correct: 1, feedback: {th: "✅ ถูกต้อง! ใช้ชื่อจริง (First Name)", en: "✅ Correct! Use First Name"} },
+        { q: {th: "รับนามบัตรอย่างไร?", en: "Receive Name Card?"}, a: {th: "มือเดียว", en: "One hand"}, b: {th: "สองมือ", en: "Two hands"}, correct: 1, feedback: {th: "✅ ถูกต้อง!", en: "✅ Correct!"} },
+        { q: {th: "Vâng (Yes) แปลว่า?", en: "Vâng (Yes) means?"}, a: {th: "ตกลง", en: "Agreed"}, b: {th: "รับทราบ/ฟังอยู่", en: "I hear you"}, correct: 1, feedback: {th: "✅ ถูกต้อง! อย่าเพิ่งดีใจ", en: "✅ Correct! It implies listening, not agreeing."} },
+        { q: {th: "ใครนั่งก่อนในห้องประชุม?", en: "Who sits first?"}, a: {th: "ใครก็ได้", en: "Anyone"}, b: {th: "ผู้อาวุโส", en: "Senior"}, correct: 1, feedback: {th: "✅ ถูกต้อง! Seniority First", en: "✅ Correct! Seniority First"} }
+    ];
+    let currentQuizSet = [];
+    let currentQuizIndex = 0;
+    let cqScore = 0;
+
+    // --- UTILITIES ---
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // --- HELPERS FOR AUDIO ---
+    function addWavHeader(samples, sampleRate = 24000, numChannels = 1, bitDepth = 16) {
+        const buffer = new ArrayBuffer(44 + samples.length);
+        const view = new DataView(buffer);
+        writeString(view, 0, 'RIFF');
+        view.setUint32(4, 36 + samples.length, true);
+        writeString(view, 8, 'WAVE');
+        writeString(view, 12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * numChannels * (bitDepth / 8), true);
+        view.setUint16(32, numChannels * (bitDepth / 8), true);
+        view.setUint16(34, bitDepth, true);
+        writeString(view, 36, 'data');
+        view.setUint32(40, samples.length, true);
+        const uint8Samples = new Uint8Array(samples.buffer);
+        const dataViewBytes = new Uint8Array(buffer, 44);
+        dataViewBytes.set(uint8Samples);
+        return buffer;
+    }
+
+    function writeString(view, offset, string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+
+    // --- TEXT TO SPEECH (GEMINI HYBRID) ---
+    async function speakVietnamese(text) {
+        if (!text) return;
+        if (navigator.onLine && apiKey) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = { contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } } };
+                const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error("Gemini TTS failed");
+                const json = await response.json();
+                const base64Audio = json.candidates[0].content.parts[0].inlineData.data;
+                const binaryString = window.atob(base64Audio);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+                const wavBuffer = addWavHeader(bytes, 24000);
+                const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+                const audio = new Audio(URL.createObjectURL(blob));
+                audio.play();
+                return;
+            } catch (e) { console.warn("Gemini TTS failed, falling back to browser:", e); }
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'vi-VN'; utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        } else { showToast("TTS not supported on this device."); }
+    }
+
+    // --- NETWORK & AI ---
+    function updateNetStatus() {
+        const status = document.getElementById('netStatus');
+        const body = document.body;
+        if(navigator.onLine) {
+            status.innerHTML = '<i class="fa-solid fa-wifi"></i> Online'; status.style.color = "white"; body.classList.remove('offline');
+        } else {
+            status.innerHTML = '<i class="fa-solid fa-plane"></i> Offline'; status.style.color = "#ffcccc"; body.classList.add('offline');
+            showToast('Offline Mode: Content available, AI disabled.');
+        }
+    }
+
+    async function callGeminiAPI(promptText) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const data = { contents: [{ parts: [{ text: promptText }] }] };
+        try {
+            const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            const json = await response.json();
+            return json.candidates[0].content.parts[0].text;
+        } catch (e) { console.error("Gemini Error:", e); throw e; }
+    }
+
+    async function askGemini(type, btn) {
+        if(!navigator.onLine) { showToast("AI unavailable offline"); return; }
+        const inputId = type === 'lang' ? 'langInput' : 'cultureInput';
+        const responseId = type === 'lang' ? 'langResponse' : 'cultureResponse';
+        const input = document.getElementById(inputId);
+        const resp = document.getElementById(responseId);
+        const originalIcon = btn.innerHTML;
+        if (!input.value) return;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; resp.style.display = 'block';
+        const langName = currentLang === 'th' ? 'Thai' : 'English';
+        let prompt = "";
+        if (type === 'lang') prompt = `Translate this text to Vietnamese: "${input.value}". Format: [Vietnamese Phrase] (Phonetic in ${langName}) [Meaning in ${langName}]`;
+        else prompt = `You are a Vietnam cultural expert. Answer in ${langName}: "${input.value}". IMPORTANT: If there are significant cultural differences between Northern (Hanoi) and Southern (HCMC) Vietnam regarding this topic, please explicitly compare them in your answer. Keep it concise (< 150 words).`;
+        
+        const loadingTxt = translations[currentLang]['loading_ai'] || "Searching...";
+        resp.innerHTML = `<div style="color:#888; font-style:italic;"><i class="fa-solid fa-circle-notch fa-spin"></i> ${loadingTxt}</div>`;
+        
+        try {
+            const text = await callGeminiAPI(prompt);
+            if (type === 'lang') {
+                let vnText = text.split('\n').find(line => line.trim().length > 0 && !line.startsWith('(') && !line.startsWith('[')).trim();
+                vnText = vnText.replace(/[\*\"]/g, '');
+                const safeVnText = vnText.replace(/'/g, "\\'");
+                const listenLabel = translations[currentLang]['listen'];
+                const btnHtml = `<button class="voice-btn-small" onclick="speakVietnamese('${safeVnText}')"><i class="fa-solid fa-volume-high"></i> ${listenLabel}</button>`;
+                resp.innerHTML = marked.parse(text) + btnHtml;
+            } else resp.innerHTML = marked.parse(text);
+        } catch (error) { resp.innerHTML = `<span style="color:red">Error: ${error.message}</span>`; } 
+        finally { btn.innerHTML = originalIcon; btn.disabled = false; }
+    }
+
+    async function summarizeResources(topic) {
+        const resultDiv = document.getElementById('summary-' + topic);
+        if(!resultDiv) return;
+        const btn = document.querySelector(`button[onclick="summarizeResources('${topic}')"]`);
+        const originalText = btn.innerHTML;
+        if(!navigator.onLine) { showToast("AI unavailable offline"); return; }
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...'; btn.disabled = true; resultDiv.style.display = 'none';
+        const langName = currentLang === 'th' ? 'Thai' : 'English';
+        let specificPrompt = "";
+        
+        const cardContent = btn.closest('.card-content');
+        const resourceLinks = cardContent ? Array.from(cardContent.querySelectorAll('.resource-list a')).map(a => a.textContent.trim()).join(", ") : "";
+        
+        if (topic === 'culture') specificPrompt = `Summarize key Vietnam business culture points (Hierarchy, Face, Quan He). Reference these sources if relevant: ${resourceLinks}`;
+        else if (topic === 'business') specificPrompt = `Summarize essential Vietnam business etiquette (Dress code, Cards, Meetings). Reference these sources if relevant: ${resourceLinks}`;
+        else if (topic === 'safety') specificPrompt = `Summarize critical safety tips for Vietnam travelers (Traffic, Theft, Health). Reference these sources if relevant: ${resourceLinks}`;
+        else if (topic === 'language') specificPrompt = `Summarize tips for learning basic Vietnamese. Reference these sources if relevant: ${resourceLinks}`;
+        
+        const promptText = `Expert consultant summary for ${specificPrompt} in ${langName} (bullet points, < 100 words).`;
+        try {
+            const text = await callGeminiAPI(promptText);
+            resultDiv.innerHTML = marked.parse(text);
+            resultDiv.style.display = 'block';
+        } catch (error) { showToast("Error: " + error.message); } 
+        finally { btn.innerHTML = originalText; btn.disabled = false; }
+    }
+
+    // --- CORE LOGIC ---
+    function navTo(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('backBtn').style.display = pageId === 'home' ? 'none' : 'block';
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        const navBtnId = 'nav-' + (pageId === 'home' ? 'home' : 'lite');
+        const navBtn = document.getElementById(navBtnId);
+        if(navBtn) navBtn.classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function toggleCard(header) { header.parentElement.classList.toggle('expanded'); }
+
+    function scrollToId(id) {
+        const el = document.getElementById(id);
+        if(el) {
+            const phaseSec = el.closest('.phase-section');
+            if(phaseSec) filterPhase(phaseSec.dataset.phase);
+            el.classList.add('expanded');
+            setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 300); 
+            el.style.border = "2px solid var(--primary)";
+            setTimeout(() => { el.style.border = "1px solid #F0F0F0"; }, 2000);
+        }
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'th' : 'en';
+        localStorage.setItem('preferredLang', currentLang);
+        updateContent();
+        renderChecklist(checklists.trip);
+        renderChecklist(checklists.meet);
+        renderCard();
+        loadRandomScenario();
+        initCQ();
+        updateObStep();
+    }
+
+    function updateContent() {
+        document.getElementById('langLabel').textContent = currentLang.toUpperCase();
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if(translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if(translations[currentLang][key]) el.placeholder = translations[currentLang][key];
+        });
+    }
+
+    function filterPhase(phase) {
+        document.querySelectorAll('.journey-step').forEach(s => s.classList.remove('active'));
+        const step = document.querySelector(`.journey-step[onclick="filterPhase('${phase}')"]`);
+        if(step) step.classList.add('active');
+        document.querySelectorAll('.phase-section').forEach(sec => {
+            if (sec.dataset.phase === phase) {
+                sec.style.display = 'block'; sec.style.opacity = '0';
+                setTimeout(() => sec.style.opacity = '1', 50);
+                const card = sec.querySelector('.card');
+                if(card) card.classList.add('expanded');
+            } else { sec.style.display = 'none'; }
+        });
+        document.getElementById('searchInput').value = '';
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('hidden'));
+    }
+
+    function filterContent() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        if(query.length > 0) document.querySelectorAll('.phase-section').forEach(s => s.style.display = 'block');
+        document.querySelectorAll('.card').forEach(card => {
+            const keys = card.dataset.keywords || "";
+            const text = card.innerText.toLowerCase();
+            if (keys.includes(query) || text.includes(query)) {
+                card.classList.remove('hidden');
+                if(query.length > 2) card.classList.add('expanded');
+            } else { card.classList.add('hidden'); }
+        });
+    }
+
+    function updateProgress() {
+        const checkedCount = document.querySelectorAll('.cl-item.checked').length;
+        const readCount = document.querySelectorAll('.read-btn.read').length;
+        const currentPoints = checkedCount + readCount;
+        const pct = Math.min(100, Math.round((currentPoints / totalPoints) * 100));
+        document.getElementById('globalProgress').style.width = pct + '%';
+        document.getElementById('progressText').innerText = pct + '%';
+        localStorage.setItem('vn_handbook_progress', pct);
+    }
+    function markRead(btn) {
+        btn.classList.toggle('read');
+        const isRead = btn.classList.contains('read');
+        btn.innerText = isRead ? (translations[currentLang]['mark_read'] + ' \u2713') : translations[currentLang]['mark_read'];
+        updateProgress();
+    }
+
+    function renderChecklist(data) {
+        const container = document.getElementById('cl-' + data.id);
+        if(!container) return;
+        let html = '';
+        data.items.forEach((itemKey, index) => {
+            const key = `cl_${data.id}_${index}`;
+            const isChecked = localStorage.getItem(key) === 'true';
+            const label = translations[currentLang][itemKey] || itemKey;
+            html += `<div class="cl-item ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${key}', this)"><div class="cl-checkbox"></div><div class="cl-label">${label}</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+    function toggleCheck(key, el) {
+        el.classList.toggle('checked');
+        const isChecked = el.classList.contains('checked');
+        localStorage.setItem(key, isChecked);
+        updateProgress();
+    }
+
+    function renderCard() {
+        const c = flashcards[fcIndex];
+        document.getElementById('fc-word').innerText = c.vi;
+        const trans = currentLang === 'th' ? c.th : c.en;
+        document.getElementById('fc-trans').innerText = trans;
+        document.getElementById('fc-sound').innerText = c.sound;
+        document.getElementById('fc-front').style.display = 'flex';
+        document.getElementById('fc-back').style.display = 'none';
+    }
+    function flipCard() {
+        const f = document.getElementById('fc-front');
+        const b = document.getElementById('fc-back');
+        if(f.style.display === 'none') { f.style.display='flex'; b.style.display='none'; }
+        else { f.style.display='none'; b.style.display='flex'; }
+    }
+    function nextCard() { fcIndex = (fcIndex+1)%flashcards.length; renderCard(); }
+    function prevCard() { fcIndex = (fcIndex-1+flashcards.length)%flashcards.length; renderCard(); }
+    function speakCurrentCard() { speakVietnamese(flashcards[fcIndex].vi); }
+
+    function loadRandomScenario() {
+        const randomIndex = Math.floor(Math.random() * scenarios.length);
+        currentScenario = scenarios[randomIndex];
+        const qEl = document.getElementById('scenario-text-dynamic');
+        const btnContainer = document.getElementById('scenario-options-dynamic');
+        const feedbackEl = document.getElementById('scenarioFeedback');
+        feedbackEl.style.display = 'none';
+        qEl.innerText = currentScenario.question[currentLang];
+        btnContainer.innerHTML = '';
+        currentScenario.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'scenario-btn';
+            btn.innerText = opt.text[currentLang];
+            btn.onclick = () => checkScenario(index);
+            btnContainer.appendChild(btn);
+        });
+    }
+    function checkScenario(idx) {
+        const feedbackDiv = document.getElementById('scenarioFeedback');
+        feedbackDiv.style.display = 'block';
+        const isCorrect = currentScenario.options[idx].correct;
+        feedbackDiv.className = isCorrect ? 'feedback-msg feedback-correct' : 'feedback-msg feedback-wrong';
+        feedbackDiv.innerHTML = isCorrect ? currentScenario.feedback.correct[currentLang] : currentScenario.feedback.wrong[currentLang];
+    }
+
+    function setMood(level) { localStorage.setItem('wellness_mood', level); updateWellnessUI(); }
+    function updateWater(change) {
+        let current = parseInt(localStorage.getItem('wellness_water') || '0');
+        current += change;
+        if(current < 0) current = 0;
+        localStorage.setItem('wellness_water', current);
+        updateWellnessUI();
+    }
+    function updateWellnessUI() {
+        const mood = localStorage.getItem('wellness_mood');
+        document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+        if(mood) document.getElementById(`mood-${mood}`).classList.add('selected');
+        document.getElementById('waterCount').innerText = localStorage.getItem('wellness_water') || '0';
+    }
+    function resetWellness() { localStorage.removeItem('wellness_mood'); localStorage.setItem('wellness_water', '0'); updateWellnessUI(); }
+
+    function initCQ() {
+        currentQuizSet = cqQuestionBank.slice(0, 5);
+        currentQuizIndex = 0;
+        cqScore = 0;
+        document.querySelector('.cq-nav').style.display = 'flex';
+        document.getElementById('cq-score').style.display = 'none';
+        renderCQQuestion();
+    }
+    function renderCQQuestion() {
+        const qData = currentQuizSet[currentQuizIndex];
+        document.getElementById('cq-question').innerText = `${currentQuizIndex + 1}. ${qData.q[currentLang]}`;
+        const html = `<div class="cq-option" onclick="checkCQAnswer(0, this)">${qData.a[currentLang]}</div><div class="cq-option" onclick="checkCQAnswer(1, this)">${qData.b[currentLang]}</div>`;
+        document.getElementById('cq-options-container').innerHTML = html;
+        document.getElementById('cq-feedback').style.display = 'none';
+        document.getElementById('cq-progress').innerText = `${currentQuizIndex + 1}/5`;
+        const btn = document.querySelector('.cq-nav-btn');
+        btn.innerHTML = 'Next <i class="fa-solid fa-arrow-right"></i>';
+        btn.disabled = true; btn.style.opacity = '0.5';
+    }
+    function checkCQAnswer(choice, el) {
+        if(document.getElementById('cq-feedback').style.display === 'block') return;
+        const qData = currentQuizSet[currentQuizIndex];
+        const feedbackDiv = document.getElementById('cq-feedback');
+        feedbackDiv.style.display = 'block';
+        if (choice === qData.correct) {
+            el.style.background = '#D4EFDF'; el.style.borderColor = '#145A32';
+            feedbackDiv.className = 'feedback-msg feedback-correct';
+            feedbackDiv.innerHTML = qData.feedback[currentLang];
+            cqScore++;
+        } else {
+            el.style.background = '#FADBD8'; el.style.borderColor = '#7B241C';
+            feedbackDiv.className = 'feedback-msg feedback-wrong';
+            feedbackDiv.innerHTML = translations[currentLang]['cq_ans_wrong'];
+        }
+        const btn = document.querySelector('.cq-nav-btn');
+        btn.disabled = false; btn.style.opacity = '1';
+        if(currentQuizIndex === 4) btn.innerHTML = 'Finish <i class="fa-solid fa-flag-checkered"></i>';
+    }
+    function nextCQ() {
+        if (currentQuizIndex < 4) { currentQuizIndex++; renderCQQuestion(); } 
+        else {
+            document.getElementById('cq-question').style.display = 'none';
+            document.getElementById('cq-options-container').style.display = 'none';
+            document.getElementById('cq-feedback').style.display = 'none';
+            document.querySelector('.cq-nav').style.display = 'none';
+            const scoreDiv = document.getElementById('cq-score');
+            scoreDiv.style.display = 'block';
+            scoreDiv.innerHTML = `<div style="font-size:24px;">🎉 Score: ${cqScore}/5</div><div style="margin-top:10px; text-decoration:underline; cursor:pointer;" onclick="initCQ()">Try Again</div>`;
+        }
+    }
+
+    // --- ONBOARDING LOGIC ---
+    function checkFirstVisit() {
+        if (!localStorage.getItem('visited_v48_3')) {
+            showOnboarding();
+            // We don't set visited yet, we let the user complete it or close it.
+        }
+    }
+
+    function showOnboarding() {
+        document.getElementById('onboardingOverlay').style.display = 'flex';
+        currentObStep = 0;
+        updateObStep();
+    }
+
+    function closeOnboarding() {
+        document.getElementById('onboardingOverlay').style.display = 'none';
+        localStorage.setItem('visited_v48_3', 'true');
+    }
+
+    function resetOnboarding() {
+        showOnboarding();
+    }
+
+    function nextObStep() {
+        if (currentObStep < 2) {
+            currentObStep++;
+            updateObStep();
+        } else {
+            closeOnboarding();
+        }
+    }
+
+    function updateObStep() {
+        const stepData = onboardingSteps[currentObStep];
+        const titleEl = document.getElementById('obTitle');
+        const descEl = document.getElementById('obDesc');
+        const iconEl = document.querySelector('.ob-icon');
+        const btnEl = document.getElementById('obBtn');
+        
+        iconEl.innerHTML = stepData.icon;
+        
+        const titleKey = stepData.titleKey;
+        const descKey = stepData.descKey;
+        
+        titleEl.innerText = translations[currentLang][titleKey] || "Welcome";
+        descEl.innerText = translations[currentLang][descKey] || "Guide";
+
+        document.querySelectorAll('.ob-step').forEach((dot, idx) => {
+            if(idx === currentObStep) dot.classList.add('active');
+            else dot.classList.remove('active');
+        });
+
+        if (currentObStep === 2) {
+            btnEl.innerText = translations[currentLang]['ob_btn_start'];
+        } else {
+            btnEl.innerText = translations[currentLang]['ob_btn_next'];
+        }
+    }
+
+    // --- CURRENCY CONVERTER LOGIC ---
+    function convertCurrency() {
+        const kInput = document.getElementById('vndInput').value;
+        const resultEl = document.getElementById('thbOutput');
+        
+        if (kInput) {
+            const thb = (parseFloat(kInput) * 1.4).toFixed(0);
+            resultEl.innerText = `${thb} THB`;
+            resultEl.style.color = "var(--success)";
+        } else {
+            resultEl.innerText = "0 THB";
+            resultEl.style.color = "var(--text-sub)";
+        }
+    }
+
+    // Check on load
+    setTimeout(checkFirstVisit, 1000); 
+</script>
+
+</body>
+</html>
